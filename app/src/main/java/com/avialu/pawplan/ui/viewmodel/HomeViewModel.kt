@@ -2,20 +2,20 @@ package com.avialu.pawplan.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.avialu.pawplan.data.feed.FeedRepository
-import com.avialu.pawplan.data.models.FeedEvent
+import com.avialu.pawplan.data.models.Pet
+import com.avialu.pawplan.data.pets.PetsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
 data class HomeState(
-    val feed: List<FeedEvent> = emptyList(),
+    val pets: List<Pet> = emptyList(),
     val error: String? = null
 )
 
 class HomeViewModel(
-    private val repo: FeedRepository = FeedRepository()
+    private val repo: PetsRepository = PetsRepository()
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -27,8 +27,10 @@ class HomeViewModel(
         if (boundHouseholdId == householdId) return
         boundHouseholdId = householdId
 
-        repo.observeFeed(householdId)
-            .onEach { list -> _state.value = _state.value.copy(feed = list) }
+        repo.observePets(householdId)
+            .onEach { list ->
+                _state.value = _state.value.copy(pets = list)
+            }
             .launchIn(viewModelScope)
     }
 }
